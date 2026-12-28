@@ -80,11 +80,16 @@ canvas.chart, #rai-chart, #share-chart, #lead-chart, #lead-share { width: 100%; 
 .regime-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .stat-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
 .pill { background: #eef3f8; border-radius: 8px; padding: 0.45rem 0.65rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem; }
+.heat-legend { display: flex; flex-wrap: wrap; gap: 0.45rem 0.85rem; align-items: center; margin: 0.75rem 0 0.35rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; color: var(--muted); }
+.heat-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.heat-legend i { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 2px; }
+.heat-legend i.drop4, .heat-cells span.drop4 { box-shadow: inset 0 0 0 1px #fff, 0 0 0 1.5px #1b2430; }
 .heat-block { margin: 0.8rem 0 1.1rem; }
 .heat-block h3 { margin-bottom: 0.4rem; }
 .heat-row { display: grid; grid-template-columns: 7.2rem 1fr 4.4rem 5.4rem; gap: 0.45rem; align-items: center; margin: 0.18rem 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; }
-.heat-cells { display: grid; grid-template-columns: repeat(40, 1fr); gap: 1px; height: 16px; }
-.heat-cells span { display: block; border-radius: 1px; }
+.heat-cells { display: grid; grid-template-columns: repeat(40, 1fr); gap: 1px; height: 16px; overflow: visible; }
+.heat-cells span { display: block; border-radius: 1px; position: relative; }
+.heat-cells span.drop4 { z-index: 1; }
 .heat-meta { text-align: right; font-variant-numeric: tabular-nums; }
 .filters { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.7rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
 .filters select { margin-left: 0.3rem; }
