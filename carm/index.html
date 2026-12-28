@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cross-Asset Risk Monitor — bapuji.xyz</title>
+  <meta name="description" content="Live Cross-Asset Risk Monitor rebuild using the portable spec DEFAULT fill-ins. Not Jordi Visser's proprietary numbers.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Live rebuild · portable spec [DEFAULT] fill-ins</p>
+      <h1>Cross-Asset Risk Monitor</h1>
+      <p class="lede">A daily reading of what hand the market is holding. This page is not Jordi Visser’s proprietary tool; scores, the RAI, and signal dates are computed from the published [DEFAULT] rules.</p>
+      <div class="meta" id="meta">
+        <span class="badge" id="mode-badge">Loading…</span>
+        <span id="data-date">Market data date —</span>
+        <span id="updated-at">Updated —</span>
+        <span id="coverage">Coverage —</span>
+      </div>
+      <p class="note" id="prior-close-note" hidden></p>
+    </header>
+
+    <nav class="toc" aria-label="Dashboard sections">
+      <a href="#summary">Summary</a>
+      <a href="#who-leads">Who leads</a>
+      <a href="#washout">Washout</a>
+      <a href="#indicators">Indicators</a>
+      <a href="#signals">Signals</a>
+      <a href="#defaults">Defaults</a>
+    </nav>
+
+    <section class="kpis" id="kpis" aria-label="Headline readings"></section>
+
+    <section class="panel" id="summary">
+      <p class="kicker">What we are talking about</p>
+      <h2>The Cross-Asset Risk Monitor and its Risk Appetite regime</h2>
+      <div class="summary-grid">
+        <div>
+          <h3>The monitor · 27 indicators in six pillars</h3>
+          <div class="pillar-grid" id="pillar-grid"></div>
+        </div>
+        <div>
+          <div class="chart-head">
+            <h3>The Risk Appetite Index · one read, three regimes</h3>
+            <div class="seg" id="rai-range" role="tablist" aria-label="RAI timeframe">
+              <button type="button" data-range="weekly" class="on">Since 2014</button>
+              <button type="button" data-range="2y">Last 2Y</button>
+              <button type="button" data-range="3m">Last 3M</button>
+            </div>
+          </div>
+          <canvas id="rai-chart" height="260" aria-label="Risk Appetite Index chart"></canvas>
+          <div class="chart-legend">
+            <span><i class="swatch rai"></i>RAI</span>
+            <span><i class="swatch ma"></i>50-day average</span>
+            <span><i class="swatch on"></i>Risk-on</span>
+            <span><i class="swatch mix"></i>Mixed</span>
+            <span><i class="swatch off"></i>Risk-off</span>
+          </div>
+          <p class="statline" id="regime-stats"></p>
+          <h3>Share of indicators improving (%)</h3>
+          <canvas id="share-chart" height="140" aria-label="Improving share chart"></canvas>
+        </div>
+      </div>
+      <div class="regime-cards" id="regime-cards"></div>
+    </section>
+
+    <section class="panel" id="who-leads">
+      <p class="kicker">Early experiments</p>
+      <h2>Who leads: the index or the S&amp;P?</h2>
+      <p class="copy" id="who-copy"></p>
+      <div class="chart-head">
+        <h3>RAI vs S&amp;P 500</h3>
+        <div class="seg" id="lead-range">
+          <button type="button" data-range="2020" class="on">Since 2020</button>
+          <button type="button" data-range="2y">Last 2Y</button>
+        </div>
+      </div>
+      <canvas id="lead-chart" height="280" aria-label="RAI versus S&amp;P 500"></canvas>
+      <div class="chart-legend">
+        <span><i class="swatch rai"></i>RAI (left)</span>
+        <span><i class="swatch spx"></i>S&amp;P 500 (right)</span>
+        <span><i class="swatch mark"></i>Confirmed S&amp;P lows</span>
+      </div>
+      <h3>Indicators improving over 20 days</h3>
+      <canvas id="lead-share" height="150" aria-label="Improving indicator count"></canvas>
+      <div class="stat-pills" id="lead-stats"></div>
+    </section>
+
+    <section class="panel" id="washout">
+      <p class="kicker">The overlooked factor: time</p>
+      <h2>Capitulation takes days; a washout takes weeks</h2>
+      <p class="copy">Pillars weak each day, over the 40 trading days into every 9%+ S&amp;P 500 low since 2014. A pillar is weak when it is below its 50-day average and down over 20 days. Washout = 5 or 6 pillars weak on at least 20 of those 40 days. [DEFAULT] low definition: close at least 9% below the prior 126-day high and the lowest close within 20 trading days on either side.</p>
+      <div id="heat"></div>
+      <div class="current-strip">
+        <h3>Current 40-day window <span id="current-window-label"></span></h3>
+        <div id="current-heat"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="indicators">
+      <p class="kicker">The 25 identified relationships</p>
+      <h2>Indicator table</h2>
+      <p class="copy">Indicators 26 and 27 were not disclosed in the video, so this rebuild runs with 25 and says so. Watch = score below −0.5; Flashing = score below −1.</p>
+      <div class="filters">
+        <label>Pillar
+          <select id="filter-pillar">
+            <option value="">All pillars</option>
+          </select>
+        </label>
+        <label>Flag
+          <select id="filter-flag">
+            <option value="">All flags</option>
+            <option>Flashing</option>
+            <option>Watch</option>
+            <option>Normal</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Indicator</th><th>Pillar</th><th>Score</th><th>Flag</th><th>20d</th><th>15d</th><th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="ind-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="signals">
+      <p class="kicker">Bottom, reduce-risk, and overlay checks</p>
+      <h2>Signals</h2>
+      <div class="signal-grid" id="signal-grid"></div>
+    </section>
+
+    <section class="panel" id="defaults">
+      <details>
+        <summary>Defaults, sources, and data caveats</summary>
+        <div id="defaults-body"></div>
+      </details>
+    </section>
+
+    <footer>
+      <p>Source: live CARM rebuild from Yahoo Finance and CBOE daily files. Video reference layouts reconstructed from Jordi Visser’s “Trust Is the New Liquidity.” His reported figures are not reused as current readings.</p>
+      <p><a href="latest_report.txt">Plain-text report</a></p>
+    </footer>
+  </div>
+  <div class="tooltip" id="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

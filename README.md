@@ -35,6 +35,18 @@ Edit `_data/links.yml` only — no HTML changes:
 
 Live page: **[bapuji.xyz/bitcoin](https://bapuji.xyz/bitcoin)**
 
+## Cross-Asset Risk Monitor
+
+Live page: **[bapuji.xyz/carm](https://bapuji.xyz/carm)**
+
+A purely static dashboard (`carm/index.html` reads `carm/data.json`). No Node, npm, or backend. GitHub Actions refreshes the JSON twice each US trading day: noon Eastern (intraday snapshot) and about 5:15 PM Eastern (official close). The readings use the portable CARM spec’s `[DEFAULT]` fill-ins; they are not Jordi Visser’s proprietary numbers.
+
+| Path | Role |
+| --- | --- |
+| `carm/` | Static dashboard, `data.json`, and `latest_report.txt` |
+| `scripts/carm/` | Python updater (`update.py --mode auto\|intraday\|close`) |
+| `.github/workflows/update-carm.yml` | Weekday schedule with Eastern-time DST handling |
+
 A static page that loads market and network data in the browser (no backend, no API keys).
 
 ### What it shows
@@ -76,8 +88,10 @@ The dashboard calls public HTTPS APIs and the TradingView widget script from the
 | --- | --- |
 | `_data/links.yml` | Single source of truth for the homepage list |
 | `bitcoin/` | Live Bitcoin dashboard (`/bitcoin/`) |
+| `carm/` | Live Cross-Asset Risk Monitor (`/carm/`) |
 | `css/bitcoin.css` | Bitcoin dashboard styles |
 | `js/bitcoin.js` | Bitcoin dashboard client script |
+| `scripts/carm/` | CARM Python updater used by GitHub Actions |
 | `files/` | PDFs and other files, linked as `/files/name.pdf` |
 | `index.html` | Homepage template (Jekyll Liquid) |
 | `css/style.css` | Shared layout styles |
