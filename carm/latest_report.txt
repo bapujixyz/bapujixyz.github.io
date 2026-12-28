@@ -1,34 +1,34 @@
-CROSS-ASSET RISK MONITOR, data as of 2026-12-24
-Run mode: Official Close | Updated: 2026-12-28 02:00:32 EST
+CROSS-ASSET RISK MONITOR, data as of 2026-12-28
+Run mode: Official Close | Updated: 2026-12-28 18:21:43 EST
 Rebuild note: [DEFAULT] spec fill-ins; not Jordi Visser's proprietary numbers.
-Coverage: 25/27 indicators computed; missing: Indicator 26 (not disclosed in the video); Indicator 27 (not disclosed in the video)
-Regime: Mixed (vs 50-day: below, 20-day: rising, improving: 57.8% pillar-equal; 15/25 raw count)
-RAI: 89.96, -0.63 vs 50-day, 20-day change +0.81
-Composite score: -0.26 | Flashing: 6 | Watch: 6 | Pillar-weighted flashing: 20.8%
-Contagion: 0.124 (44.0th percentile) | Cross-pillar corr: 0.228 [DEFAULT] | Strongest minus weakest: 2.57 [DEFAULT]
+Coverage: 20/27 indicators computed; missing: 10 VIX level: no data on latest close; 11 VIX term structure (VIX/VIX3M): no data on latest close; 13 Nasdaq vol vs VIX (VXN/VIX): no data on latest close; 14 Russell vol vs VIX (RVX/VIX): no data on latest close; 15 Single-stock dispersion (VIXEQ/VIX): no data on latest close; Indicator 26 (not disclosed in the video); Indicator 27 (not disclosed in the video)
+Regime: Mixed (vs 50-day: below, 20-day: rising, improving: 74.4% pillar-equal; 13/20 raw count)
+RAI: 89.91, -0.63 vs 50-day, 20-day change +0.17
+Composite score: -0.11 | Flashing: 7 | Watch: 5 | Pillar-weighted flashing: 24.2%
+Contagion: 0.124 (43.7th percentile) | Cross-pillar corr: 0.23 [DEFAULT] | Strongest minus weakest: 3.1 [DEFAULT]
 
 Pillar          Score  20d change  Prior 20d  Last 5d  State             Improving/total
-Credit          +0.18       +4.08      -6.45    +1.98  Above and rising  5/5 (Improving)
-Equity vol      +1.11       +3.43      -1.56    +1.39  Above and rising  4/5 (Improving)
-Dispersion      -0.13       -0.27      -0.78    -0.07  Washing out       1/2 (Deteriorating)
-Rates           +0.02       +2.16      -2.09    +0.32  Above and rising  2/3 (Improving)
-Factor          -1.27       -0.67      -3.92    -1.59  Washing out       3/6 (Deteriorating)
-Cross-asset     -1.47       -3.84      -7.41    +1.95  Washing out       0/4 (Deteriorating)
+Credit          +0.06       +1.93      -4.07    +1.10  Above and rising  4/5 (Improving)
+Equity vol      +1.68       +3.26      -0.88    +0.80  Above and rising  1/1 (Improving)
+Dispersion      +0.45       -0.09      -0.69    +0.14  Washing out       1/1 (Deteriorating)
+Rates           -0.10       +0.84      -0.80    +0.35  Above and rising  2/3 (Improving)
+Factor          -1.32       -1.52      -3.92    -1.36  Washing out       3/6 (Deteriorating)
+Cross-asset     -1.41       -3.43      -7.41    +1.77  Washing out       2/4 (Deteriorating)
 
-Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.62 (Flashing, 20d deteriorating); Bitcoin -2.06 (Flashing, 20d deteriorating); AUD/JPY -1.82 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.59 (Flashing, 20d deteriorating); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.25 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -0.92 (Watch, 20d improving); Inflation breakevens (TIP/IEF) -0.91 (Watch, 20d deteriorating); Investment grade vs Treasuries -0.85 (Watch, 20d improving); EM debt vs Treasuries -0.68 (Watch, 20d improving); Speculative growth vs S&P (ARKK/SPY) -0.54 (Watch, 20d improving); Single-stock dispersion (VIXEQ/VIX) -0.53 (Watch, 20d deteriorating)
+Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.86 (Flashing, 20d deteriorating); Dollar (DXY) -2.73 (Flashing, 20d deteriorating); Bitcoin -2.07 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.62 (Flashing, 20d deteriorating); AUD/JPY -1.60 (Flashing, 20d improving); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.36 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.05 (Flashing, 20d improving); Semiconductors vs S&P (SMH/SPY) -0.87 (Watch, 20d improving); Inflation breakevens (TIP/IEF) -0.83 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.76 (Watch, 20d improving); EM debt vs Treasuries -0.73 (Watch, 20d deteriorating); Treasury vol (MOVE) -0.67 (Watch, 20d improving)
 
 Signals
-- Risk-off days in last 40: 31 (trigger at 32) | in last 20: 13 (CARM at 12)
+- Risk-off days in last 40: 31 (trigger at 32) | in last 20: 12 (CARM at 12)
   Extended-panic trigger condition met today: no; latest episode start: 2026-12-03; episodes marked since 2014: 2015-01-09, 2015-08-19, 2016-01-28, 2018-11-23, 2020-03-10, 2025-04-16, 2026-12-03
-- Credit + cross-asset improving: 5/9 on 20 days, 5/9 on 15 days (red arrow at 5, 2 days)
-  Stress screen: 0 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change +0.12, 45.3th percentile since 2014 (10th pct = -3.38) [DEFAULT]; severe: no
-- Red-arrow projection with flat prices: 2026-12-28 | path: 2026-12-24: 5, 2026-12-28: 7, 2026-12-29: 7, 2026-12-30: 7, 2026-12-31: 6, 2027-01-04: 7, 2027-01-05: 8, 2027-01-06: 7, 2027-01-07: 8, 2027-01-08: 9, 2027-01-11: 8, 2027-01-12: 9, 2027-01-13: 9, 2027-01-14: 9, 2027-01-15: 9, 2027-01-19: 0
-- Four-step: 1 trigger 2026-12-03: met; 2 RSI<30 in window: met (min 24.7 on 2026-11-20); 3 capitulation: met 2026-12-07 (-2.41%); 4 thrust: met 2026-12-17 (+3.04%); S&P RSI14 57.1, 3-day change +1.11%
+- Credit + cross-asset improving: 6/9 on 20 days, 6/9 on 15 days (red arrow at 5, 2 days)
+  Stress screen: 0 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change -0.75, 33.9th percentile since 2014 (10th pct = -3.38) [DEFAULT]; severe: no
+- Red-arrow projection with flat prices: already confirmed on 2026-12-28
+- Four-step: 1 trigger 2026-12-03: met; 2 RSI<30 in window: met (min 24.7 on 2026-11-20); 3 capitulation: met 2026-12-07 (-2.41%); 4 thrust: met 2026-12-17 (+3.04%); S&P RSI14 56.4, 3-day change +1.38%
   Lowest S&P close since trigger: 6893.46 on 2026-12-15; lowest close since thrust 7196.6
-- Oversold reset: 10-day avg improving 12.0 (of 25), today's count 15, RSI condition not met (min RSI prior 20d 31.1); setup armed (avg<=12 in last 10d): yes; signals in last 60d: none; scaled thresholds 11.11/18.52 [DEFAULT]: armed yes, signals none
-- Reduce-risk check: Risk-on share of last 40 0.0%, S&P RSI 57.1
-- Early warning: lead-six deteriorating 1/6 (Breakevens (TIP/IEF)); warning flag off (VIX det. no, TIP/IEF det. yes, SMH/SPY det. no); S&P distance from high -4.96% vs 252d high, -4.96% vs high since 2013
-- Bitcoin CARM overlay (no position): Risk-off days in last 20: 13 (exit count threshold 12); separately, BTC-USD below its 20-day average (49187.5 vs 49424.4) [DEFAULT trend proxy, not Visser's]
+- Oversold reset: 10-day avg improving 12.6 (of 20), today's count 13, RSI condition not met (min RSI prior 20d 31.1); setup armed (avg<=12 in last 10d): yes; signals in last 60d: none; scaled thresholds 8.89/14.81 [DEFAULT]: armed yes, signals 2026-12-21, 2026-12-23, 2026-12-24
+- Reduce-risk check: Risk-on share of last 40 0.0%, S&P RSI 56.4
+- Early warning: lead-six deteriorating 2/6 (EM debt (EMB/IEF), Breakevens (TIP/IEF)); warning flag off (VIX det. no, TIP/IEF det. yes, SMH/SPY det. no); S&P distance from high -5.12% vs 252d high, -5.12% vs high since 2013
+- Bitcoin CARM overlay (no position): Risk-off days in last 20: 12 (exit count threshold 12); separately, BTC-USD below its 20-day average (48719.01 vs 48867.03) [DEFAULT trend proxy, not Visser's]
 - Washout context: 3 of 6 pillars weak today; 15 of last 40 days had 5+ pillars weak
 
 What changed since the last report: No previous report; this is the first run.
@@ -60,21 +60,21 @@ Defaults used and data caveats:
   * Dividend adjustment: SPY mismatches 0, HYG mismatches 0, IEI mismatches 0, LQD mismatches 0, IEF mismatches 0, BKLN mismatches 0, BIL mismatches 0, EMB mismatches 0, TIP mismatches 0, SPHB mismatches 0, QUAL mismatches 0, RSPD mismatches 0, RSPS mismatches 0, IWM mismatches 0, KRE mismatches 0, SMH mismatches 0, ARKK mismatches 0
   * FRED S&P 500 not available
   * CBOE vs Yahoo VIX: overlap 3520, days differing >0.05: 10, latest diff 0.0
-  * CBOE vs Yahoo VIX3M: overlap 3517, days differing >0.05: 7, latest diff 0.0
-  * CBOE vs Yahoo VVIX: overlap 3508, days differing >0.05: 9, latest diff 0.0
-  * CBOE vs Yahoo VXN: overlap 3517, days differing >0.05: 12, latest diff 0.0
-  * CBOE vs Yahoo OVX: overlap 3513, days differing >0.05: 4, latest diff 0.0
+  * CBOE vs Yahoo VIX3M: overlap 3518, days differing >0.05: 7, latest diff 0.0
+  * CBOE vs Yahoo VVIX: overlap 3509, days differing >0.05: 9, latest diff 0.0
+  * CBOE vs Yahoo VXN: overlap 3518, days differing >0.05: 12, latest diff 0.0
+  * CBOE vs Yahoo OVX: overlap 3514, days differing >0.05: 4, latest diff 0.0
   * CBOE vs Yahoo VIXEQ: overlap 3148, days differing >0.05: 0, latest diff 0.0
-  * AUDJPY=X: dropped 1 bar(s) dated after the latest equity close (2026-12-25)
-  * BTC-USD: dropped 2 bar(s) dated after the latest equity close (2026-12-25, 2026-12-26)
   * Gap: HG=F missing 3 trading day(s) after its start (recent: 2016-10-10, 2016-11-11, 2018-01-29); left missing, not filled
   * Gap: GC=F missing 3 trading day(s) after its start (recent: 2016-10-10, 2016-11-11, 2018-01-29); left missing, not filled
   * Gap: AUDJPY=X missing 2 trading day(s) after its start (recent: 2017-11-16, 2025-04-21); left missing, not filled
   * Gap: DX-Y.NYB missing 2 trading day(s) after its start (recent: 2016-10-10, 2016-11-11); left missing, not filled
   * Gap: MOVE missing 75 trading day(s) after its start (recent: 2025-10-13, 2025-11-11, 2026-10-12, 2026-11-11); left missing, not filled
+  * Gap: VIX missing 1 trading day(s) after its start (recent: 2026-12-28); left missing, not filled
   * Gap: VVIX missing 1 trading day(s) after its start (recent: 2013-05-13); left missing, not filled
   * Gap: RVX missing 5 trading day(s) after its start (recent: 2018-12-03, 2019-02-20, 2019-07-05, 2020-10-16); left missing, not filled
   * Gap: OVX missing 4 trading day(s) after its start (recent: 2018-12-03, 2019-02-20, 2019-07-05, 2020-10-16); left missing, not filled
+  * Gap: VIXEQ missing 1 trading day(s) after its start (recent: 2026-12-28); left missing, not filled
   * Gap: COR3M missing 5 trading day(s) after its start (recent: 2018-10-01, 2018-10-29, 2019-04-02, 2020-11-17); left missing, not filled
   * Outliers >6 std moves in last 120 trading days: 10 VIX level 2026-11-05 -6.4; 12 Vol of vol (VVIX) 2026-11-05 -6.6
 
