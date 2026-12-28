@@ -4,3 +4,6 @@ _site/
 .jekyll-metadata
 vendor/
 .bundle/
+scripts/carm/data/
+scripts/carm/__pycache__/
+scripts/carm/latest_state.json

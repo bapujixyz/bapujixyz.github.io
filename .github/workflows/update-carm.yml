@@ -1,0 +1,93 @@
+name: Update CARM dashboard
+
+on:
+  schedule:
+    # 12:00 PM Eastern: 16:00 UTC during EDT, 17:00 UTC during EST.
+    - cron: "0 16,17 * * 1-5"
+    # ~5:15 PM Eastern: 21:15 UTC during EDT, 22:15 UTC during EST.
+    - cron: "15 21,22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto selects intraday before 16:00 ET and close after"
+        type: choice
+        options: [auto, intraday, close]
+        default: auto
+      force:
+        description: "Run even on weekends and NYSE holidays"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carm-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Match the America/New_York slot
+        id: slot
+        run: |
+          set -euo pipefail
+          HOUR=$(TZ=America/New_York date +%H)
+          EVENT="${{ github.event_name }}"
+          echo "et_hour=$HOUR event=$EVENT"
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$HOUR" = "12" ]; then
+              echo "mode=intraday" >> "$GITHUB_OUTPUT"
+              echo "proceed=true" >> "$GITHUB_OUTPUT"
+            elif [ "$HOUR" = "17" ]; then
+              echo "mode=close" >> "$GITHUB_OUTPUT"
+              echo "proceed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "Skipping: Eastern hour is $HOUR, not 12 or 17."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              echo "mode=auto" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "mode=${{ github.event.inputs.mode || 'auto' }}" >> "$GITHUB_OUTPUT"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.slot.outputs.proceed == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.slot.outputs.proceed == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        if: steps.slot.outputs.proceed == 'true'
+        run: python -m pip install --upgrade pip && pip install -r scripts/carm/requirements.txt
+
+      - name: Run CARM updater
+        if: steps.slot.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          FORCE_FLAG=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          python scripts/carm/update.py --mode "${{ steps.slot.outputs.mode }}" $FORCE_FLAG
+
+      - name: Commit dashboard files if they changed
+        if: steps.slot.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add carm/data.json carm/latest_report.txt
+          if git diff --cached --quiet; then
+            echo "No CARM output changes to commit."
+            exit 0
+          fi
+          MODE="${{ steps.slot.outputs.mode }}"
+          git commit -m "Update CARM dashboard (${MODE})"
+          git push origin HEAD:main
