@@ -175,18 +175,17 @@
     ctx.stroke();
   }
 
+  var HEAT_COLORS = ["#2f7d4a", "#6ba87d", "#b7d7c2", "#ead7a4", "#e3a39b", "#cf5a55", "#a61c24"];
+
   function heatColor(n) {
-    const t = Math.max(0, Math.min(6, n || 0)) / 6;
-    const r = Math.round(232 - t * 90);
-    const g = Math.round(236 - t * 170);
-    const b = Math.round(240 - t * 175);
-    return "rgb(" + r + "," + g + "," + b + ")";
+    const i = Math.max(0, Math.min(6, n || 0));
+    return HEAT_COLORS[i];
   }
 
   function renderHeatRow(label, weak, drop4, metaL, metaR) {
     const cells = weak.map((n, i) => {
-      const mark = drop4 && drop4.indexOf(i) >= 0 ? " outline:1px solid #1b2430;" : "";
-      return '<span title="Day ' + (i + 1) + ": " + n + ' weak" style="background:' + heatColor(n) + ";" + mark + '"></span>';
+      const mark = drop4 && drop4.indexOf(i) >= 0 ? ' class="drop4"' : "";
+      return "<span" + mark + ' title="Day ' + (i + 1) + ": " + n + ' weak" style="background:' + heatColor(n) + '"></span>';
     }).join("");
     return '<div class="heat-row"><div>' + label + '</div><div class="heat-cells">' + cells +
       '</div><div class="heat-meta">' + metaL + '</div><div class="heat-meta">' + metaR + "</div></div>";
@@ -308,7 +307,7 @@
     }
     $("heat").innerHTML = heatGroup("Washouts: 5 or 6 pillars weak on at least 20 of the prior 40 days", wash) +
       heatGroup("Price drops: the other 9%+ lows", drop) +
-      '<p class="copy">Each strip is 40 trading days ending at the low. Darker red = more pillars weak. Outlined cells mark a 4% three-day S&amp;P drop. Right-hand figures: days with 5+ pillars weak, then the S&amp;P return 3 months later.</p>';
+      '<p class="copy">Each strip is 40 trading days ending at the low. Green = fewer weak pillars; red = more weak pillars. Marked cells are a 4% three-day S&amp;P drop. Right-hand figures: days with 5+ pillars weak, then the S&amp;P return 3 months later.</p>';
     $("current-window-label").textContent = "from " + d.current_window_start;
     $("current-heat").innerHTML = renderHeatRow("Now", d.current_window || [], [],
       (d.signals.washout.days_with_5plus_weak_last40 || 0) + " of 40",
