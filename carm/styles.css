@@ -29,8 +29,7 @@ body {
 .page { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.1rem 3rem; }
 .hero h1 { margin: 0.15rem 0 0.4rem; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -0.02em; }
 .eyebrow, .kicker { margin: 0; color: var(--navy); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.72rem; font-family: ui-sans-serif, system-ui, sans-serif; }
-.lede, .copy, .note, footer { color: var(--muted); }
-.lede { max-width: 52rem; }
+.copy, .note, footer { color: var(--muted); }
 .meta { display: flex; flex-wrap: wrap; gap: 0.55rem 1rem; align-items: center; margin-top: 0.9rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.86rem; }
 .badge { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px; background: #e7eef6; color: var(--navy); font-weight: 650; }
 .badge.intraday { background: var(--amber-bg); color: #7a5410; }
