@@ -1,11 +1,11 @@
 CROSS-ASSET RISK MONITOR, data as of 2026-12-30
-Run mode: Official Close | Updated: 2026-12-30 18:01:07 EST
+Run mode: Official Close | Updated: 2026-12-30 18:19:19 EST
 Rebuild note: [DEFAULT] spec fill-ins; not Jordi Visser's proprietary numbers.
 Coverage: 20/27 indicators computed; missing: 10 VIX level: no data on latest close; 11 VIX term structure (VIX/VIX3M): no data on latest close; 13 Nasdaq vol vs VIX (VXN/VIX): no data on latest close; 14 Russell vol vs VIX (RVX/VIX): no data on latest close; 15 Single-stock dispersion (VIXEQ/VIX): no data on latest close; Indicator 26 (not disclosed in the video); Indicator 27 (not disclosed in the video)
 Regime: Mixed (vs 50-day: below, 20-day: falling, improving: 60.8% pillar-equal; 9/20 raw count)
-RAI: 89.25, -1.18 vs 50-day, 20-day change -1.22
+RAI: 89.25, -1.17 vs 50-day, 20-day change -1.22
 Composite score: -0.27 | Flashing: 9 | Watch: 4 | Pillar-weighted flashing: 30.3%
-Contagion: 0.123 (43.3th percentile) | Cross-pillar corr: 0.222 [DEFAULT] | Strongest minus weakest: 2.56 [DEFAULT]
+Contagion: 0.123 (43.3th percentile) | Cross-pillar corr: 0.221 [DEFAULT] | Strongest minus weakest: 2.56 [DEFAULT]
 
 Pillar          Score  20d change  Prior 20d  Last 5d  State             Improving/total
 Credit          -0.07       -0.40      +0.77    -0.07  Washing out       2/5 (Deteriorating)
@@ -13,22 +13,22 @@ Equity vol      +1.14       +0.45      +1.46    -0.72  Above and rising  1/1 (Im
 Dispersion      +0.29       -0.68      -0.67    -0.11  Washing out       1/1 (Deteriorating)
 Rates           -0.15       -0.77      +2.43    -0.08  Rolling over      2/3 (Deteriorating)
 Factor          -1.40       -2.95      -1.53    -0.83  Washing out       2/6 (Deteriorating)
-Cross-asset     -1.42       -2.99      -8.02    +0.38  Washing out       1/4 (Deteriorating)
+Cross-asset     -1.42       -2.98      -8.02    +0.39  Washing out       1/4 (Deteriorating)
 
-Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.85 (Flashing, 20d deteriorating); Bitcoin -1.95 (Flashing, 20d deteriorating); AUD/JPY -1.87 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.79 (Flashing, 20d deteriorating); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.24 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.13 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -1.02 (Flashing, 20d deteriorating); EM debt vs Treasuries -1.01 (Flashing, 20d deteriorating); Inflation breakevens (TIP/IEF) -0.86 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.84 (Watch, 20d improving); Treasury vol (MOVE) -0.66 (Watch, 20d improving); High beta vs quality (SPHB/QUAL) -0.55 (Watch, 20d improving)
+Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.86 (Flashing, 20d deteriorating); Bitcoin -1.93 (Flashing, 20d deteriorating); AUD/JPY -1.88 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.79 (Flashing, 20d deteriorating); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.24 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.13 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -1.02 (Flashing, 20d deteriorating); EM debt vs Treasuries -1.01 (Flashing, 20d deteriorating); Inflation breakevens (TIP/IEF) -0.86 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.84 (Watch, 20d improving); Treasury vol (MOVE) -0.66 (Watch, 20d improving); High beta vs quality (SPHB/QUAL) -0.55 (Watch, 20d improving)
 
 Signals
 - Risk-off days in last 40: 29 (trigger at 32) | in last 20: 10 (CARM at 12)
   Extended-panic trigger condition met today: no; latest episode start: 2026-12-03; episodes marked since 2014: 2015-01-09, 2015-08-19, 2016-01-28, 2018-11-23, 2020-03-10, 2025-04-16, 2026-12-03
 - Credit + cross-asset improving: 3/9 on 20 days, 5/9 on 15 days (red arrow at 5, 2 days)
-  Stress screen: 1 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change -1.70, 22.1th percentile since 2014 (10th pct = -3.37) [DEFAULT]; severe: no
+  Stress screen: 1 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change -1.69, 22.1th percentile since 2014 (10th pct = -3.37) [DEFAULT]; severe: no
 - Red-arrow projection with flat prices: already confirmed on 2026-12-28
 - Four-step: 1 trigger 2026-12-03: met; 2 RSI<30 in window: met (min 24.7 on 2026-11-20); 3 capitulation: met 2026-12-07 (-2.41%); 4 thrust: met 2026-12-17 (+3.04%); S&P RSI14 51.5, 3-day change -1.34%
   Lowest S&P close since trigger: 6893.46 on 2026-12-15; lowest close since thrust 7196.6
 - Oversold reset: 10-day avg improving 13.1 (of 20), today's count 9, RSI condition not met (min RSI prior 20d 31.1); setup armed (avg<=12 in last 10d): yes; signals in last 60d: none; scaled thresholds 8.89/14.81 [DEFAULT]: armed yes, signals 2026-12-21, 2026-12-23, 2026-12-24
 - Reduce-risk check: Risk-on share of last 40 0.0%, S&P RSI 51.5
 - Early warning: lead-six deteriorating 3/6 (High yield (HYG/IEI), EM debt (EMB/IEF), Breakevens (TIP/IEF)); warning flag off (VIX det. no, TIP/IEF det. yes, SMH/SPY det. yes); S&P distance from high -6.23% vs 252d high, -6.23% vs high since 2013
-- Bitcoin CARM overlay (no position): Risk-off days in last 20: 10 (exit count threshold 12); separately, BTC-USD above its 20-day average (49640.89 vs 47805.17) [DEFAULT trend proxy, not Visser's]
+- Bitcoin CARM overlay (no position): Risk-off days in last 20: 10 (exit count threshold 12); separately, BTC-USD above its 20-day average (49798.89 vs 47813.07) [DEFAULT trend proxy, not Visser's]
 - Washout context: 4 of 6 pillars weak today; 15 of last 40 days had 5+ pillars weak
 
 What changed since the last report: No previous report; this is the first run.
