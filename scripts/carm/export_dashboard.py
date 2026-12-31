@@ -52,6 +52,7 @@ def export(state=None):
         "alignment": s.get("hygiene", {}).get("alignment", []),
         "gaps": s.get("hygiene", {}).get("gaps", []),
         "prior_close_series": s.get("prior_close_series") or [],
+        "yahoo_close_pending_cboe": s.get("hygiene", {}).get("yahoo_close_pending_cboe", []),
         "cross_source": s.get("hygiene", {}).get("cross_source", []),
         "outliers_last120d_gt6sd": s.get("hygiene", {}).get("outliers_last120d_gt6sd", []),
     }

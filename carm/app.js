@@ -368,12 +368,14 @@
         "%. S&amp;P RSI14 " + fmt(g.reduce_risk.spx_rsi14, 1) +
         ". The video’s stretch thresholds (80% Risk-on with RSI 70+) are context, not a trade instruction.</p></article>",
       '<article class="signal"><h3>Early warning</h3><p>Lead-six deteriorating: ' + e.lead_six_deteriorating +
-        "/6. Warning flag " + (e.warning_flag ? "on" : "off") + " (VIX " + (e.vix_deteriorating ? "deteriorating" : "not") +
+        "/6. Warning flag " + (e.warning_flag ? "on" : "off") + " (" +
+        (e.vix_deteriorating == null ? "VIX data missing" : "VIX " + (e.vix_deteriorating ? "deteriorating" : "not")) +
         ", TIP/IEF " + (e.tip_ief_deteriorating ? "deteriorating" : "not") + ", SMH/SPY " +
         (e.smh_spy_deteriorating ? "deteriorating" : "not") + "). S&amp;P distance from 252-day high " +
         sgn(e.spx_dist_from_252d_high_pct) + "%.</p></article>",
       '<article class="signal"><h3>Bitcoin CARM overlay</h3><p>Risk-off days in the last 20: <strong>' + b.risk_off_days_last20 +
-        "</strong> (exit-count threshold 12). Yahoo BTC-USD is " + (b.btc_below_20d_avg ? "below" : "above") +
+        "</strong> (exit-count threshold 12). " + (b.btc_close_source || "BTC") + " is " +
+        (b.btc_below_20d_avg == null ? "n/a versus" : (b.btc_below_20d_avg ? "below" : "above")) +
         " its 20-day average (" + fmt(b.btc_close, 1) + " vs " + fmt(b.btc_20d_avg, 1) +
         "). Fast, slow, and combined Bitcoin rebuilds are in the Bitcoin models section.</p></article>",
       '<article class="signal"><h3>Washout context</h3><p>' + g.washout.pillars_weak_today +
@@ -393,6 +395,7 @@
       (hy.alignment || []).map((x) => "<li>" + x + "</li>").join("") +
       (hy.gaps || []).map((x) => "<li>Gap: " + x.series + " missing " + x.missing_trading_days_after_start + " day(s)</li>").join("") +
       (pcs.map((x) => "<li>Prior close: " + x.series + " from " + x.prior_close_date + " — " + x.reason + "</li>").join("")) +
+      ((hy.yahoo_close_pending_cboe || []).map((x) => "<li>" + x.series + ": " + x.reason + "</li>").join("")) +
       "</ul><p>Missing series are left out. Values are never invented.</p>";
   }
 

@@ -61,11 +61,12 @@ NOT_DISCLOSED = ["Indicator 26 (not disclosed in the video)", "Indicator 27 (not
 ETFS = ["SPY", "HYG", "IEI", "LQD", "IEF", "BKLN", "BIL", "EMB", "TIP", "SPHB", "QUAL", "RSPD", "RSPS",
         "IWM", "KRE", "SMH", "ARKK"]
 YF_OTHER = ["^GSPC", "HG=F", "GC=F", "AUDJPY=X", "DX-Y.NYB", "BTC-USD", "^MOVE",
-            "^VIX", "^VIX3M", "^VVIX", "^VXN", "^OVX", "^VIXEQ"]
+            "^VIX", "^VIX3M", "^VVIX", "^VXN", "^OVX", "^VIXEQ", "^COR1M", "^COR3M"]
 CBOE = ["VIX", "VIX3M", "VVIX", "VXN", "RVX", "OVX", "VIXEQ", "COR1M", "COR3M"]
-# Yahoo tickers that can supply a live noon quote when the matching CBOE daily CSV has not posted today.
+# Yahoo tickers that can supply a live noon quote or a close-mode fallback when CBOE has not posted today.
+# RVX has no Yahoo history, so it stays CBOE-only. COR1M/COR3M Yahoo tickers exist and are used for today only.
 CBOE_YF = {"VIX": "^VIX", "VIX3M": "^VIX3M", "VVIX": "^VVIX", "VXN": "^VXN",
-           "RVX": "^RVX", "OVX": "^OVX", "VIXEQ": "^VIXEQ"}
+           "RVX": "^RVX", "OVX": "^OVX", "VIXEQ": "^VIXEQ", "COR1M": "^COR1M", "COR3M": "^COR3M"}
 
 DEFAULTS = [
     "Score [DEFAULT]: z-score of the oriented series vs its trailing 252 trading days (window includes today; sample std), clipped to [-3, +3].",
@@ -260,7 +261,8 @@ def build_series(run_mode="close", today=None):
     spy = load_yf("SPY")
     cal = spy.index[spy.index >= START]
     S, src, notes = {}, {}, {"alignment": [], "dividends": [], "cross_source": [], "gaps": [],
-                             "prior_close_series": [], "live_quote_series": []}
+                             "prior_close_series": [], "live_quote_series": [],
+                             "yahoo_close_pending_cboe": []}
     latest = cal.max()
     today_ts = pd.Timestamp(today).normalize() if today is not None else None
     for t in ETFS:
@@ -298,7 +300,8 @@ def build_series(run_mode="close", today=None):
             notes["live_quote_series"].append(key)
     for s_ in CBOE:
         c = load_cboe(s_)
-        y = load_yf("^" + s_)
+        y_ticker = CBOE_YF.get(s_)
+        y = load_yf(y_ticker) if y_ticker else None
         used_live = False
         if run_mode == "intraday" and today_ts is not None:
             cboe_has_today = c is not None and today_ts in c.index and pd.notna(c.loc[today_ts])
@@ -329,6 +332,29 @@ def build_series(run_mode="close", today=None):
                     })
                     src[s_] = f"CBOE official daily history CSV; {today_ts.date()} uses prior close {prior.index[-1].date()} (intraday, not a fabricated print)"
                     used_live = True
+        elif run_mode == "close":
+            # After the cash close, CBOE sometimes posts later than Yahoo. Fill today only.
+            session = latest
+            cboe_has_session = c is not None and session in c.index and pd.notna(c.loc[session])
+            yclose = None
+            y_has_session = False
+            if y is not None and "Close" in y.columns:
+                yclose = y["Close"].copy()
+                yclose.index = pd.to_datetime(yclose.index).tz_localize(None).normalize()
+                y_has_session = session in yclose.index and pd.notna(yclose.loc[session])
+            if (not cboe_has_session) and y_has_session and c is not None:
+                S[s_] = c[c.index <= latest].reindex(cal)
+                S[s_].loc[session] = float(yclose.loc[session])
+                note = f"Yahoo close for {session.date()}, pending Cboe official"
+                src[s_] = note
+                notes["yahoo_close_pending_cboe"].append({
+                    "series": s_,
+                    "date": str(session.date()),
+                    "yahoo_close": round(float(yclose.loc[session]), 4),
+                    "yahoo_ticker": y_ticker,
+                    "reason": note,
+                })
+                used_live = True
         if not used_live:
             if c is None:
                 continue
