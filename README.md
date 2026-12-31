@@ -39,7 +39,7 @@ Live page: **[bapuji.xyz/bitcoin](https://bapuji.xyz/bitcoin)**
 
 Live page: **[bapuji.xyz/carm](https://bapuji.xyz/carm)**
 
-A purely static dashboard (`carm/index.html` reads `carm/data.json`). No Node, npm, or backend. GitHub Actions refreshes the JSON twice each US trading day: noon Eastern (intraday snapshot) and about 5:15 PM Eastern (official close). The readings use the portable CARM spec’s `[DEFAULT]` fill-ins; they are not Jordi Visser’s proprietary numbers.
+A purely static dashboard (`carm/index.html` reads `carm/data.json`). No Node, npm, or backend. GitHub Actions refreshes the JSON twice each US trading day: noon Eastern (intraday snapshot) and about 5:15 PM Eastern (official close). The readings use the portable CARM spec’s `[DEFAULT]` fill-ins; they are not Jordi Visser’s proprietary numbers. The same file also carries a Bitcoin-models rebuild (fast BTC-1.0, slow CARM ensemble, combined rules, and a one-credit-signal exercise) from Bitstamp 4 p.m. New York prices and mempool.space hash rate. Those models are hypothetical and are not investment advice.
 
 | Path | Role |
 | --- | --- |
