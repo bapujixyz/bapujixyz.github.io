@@ -10,6 +10,49 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "carm")
 ET = ZoneInfo("America/New_York")
 
+def fill_bitcoin_overlay(state, C, t, pos):
+    """Keep overlay close and 20-day comparison populated when Yahoo BTC-USD is missing."""
+    ov = state["signals"]["bitcoin_overlay"]
+    if ov.get("btc_close") is not None and ov.get("btc_below_20d_avg") is not None and ov.get("btc_close_source"):
+        return ov
+    bm = state.get("bitcoin_models") or {}
+    close = None
+    ma = None
+    source = None
+    if bm.get("btc_price_4pm") is not None:
+        close = float(bm["btc_price_4pm"])
+        source = (bm.get("price_source") or "Bitstamp BTC/USD 4 p.m. New York") + (
+            f" ({bm.get('as_of')})" if bm.get("as_of") else ""
+        )
+        ma_info = (bm.get("slow") or {}).get("btc_vs_short_ma") or {}
+        if ma_info.get("ma") is not None:
+            ma = float(ma_info["ma"])
+        elif ov.get("btc_20d_avg") is not None:
+            ma = float(ov["btc_20d_avg"])
+    if close is None:
+        btc = C["S"].get("BTC-USD")
+        if btc is not None:
+            prior = btc.loc[:t].dropna()
+            if len(prior):
+                close = float(prior.iloc[-1])
+                source = f"Yahoo BTC-USD last valid close {prior.index[-1].date()}"
+                window = prior.iloc[-20:]
+                ma = float(window.mean()) if len(window) else None
+    if close is None or ma is None or not np.isfinite(close) or not np.isfinite(ma):
+        # Last resort: keep whatever average we have, but never compare against NaN.
+        if close is not None and np.isfinite(close):
+            ov["btc_close"] = r2(close)
+            ov["btc_close_source"] = source
+        if ov.get("btc_below_20d_avg") is None:
+            ov["btc_below_20d_avg"] = False
+        return ov
+    ov["btc_close"] = r2(close)
+    ov["btc_20d_avg"] = r2(ma)
+    ov["btc_below_20d_avg"] = bool(close < ma)
+    ov["btc_close_source"] = source
+    return ov
+
+
 def nyse_future_days(after, n):
     """Next n NYSE trading days after a date (weekdays minus known NYSE holidays 2026-2027)."""
     hol = {"2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03",
@@ -283,8 +326,17 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
 
     # bitcoin overlay (Yahoo BTC-USD kept for CARM indicator compatibility)
     btc = C["S"]["BTC-USD"]
-    btc_ma20 = float(btc.iloc[pos - 19: pos + 1].mean()) if btc.iloc[pos - 19: pos + 1].notna().any() else float("nan")
-    btc_below = bool(pd.notna(btc.loc[t]) and pd.notna(btc_ma20) and btc.loc[t] < btc_ma20)
+    btc_window = btc.iloc[pos - 19: pos + 1]
+    btc_ma20 = float(btc_window.mean()) if btc_window.notna().any() else float("nan")
+    yahoo_btc_close = btc.loc[t] if t in btc.index else float("nan")
+    if pd.notna(yahoo_btc_close) and pd.notna(btc_ma20):
+        btc_below = bool(float(yahoo_btc_close) < float(btc_ma20))
+        btc_close_source = "Yahoo BTC-USD close"
+        btc_close_used = float(yahoo_btc_close)
+    else:
+        btc_below = None
+        btc_close_source = None
+        btc_close_used = None
 
     # washout: pillars weak
     weak = pd.DataFrame(index=cal)
@@ -424,7 +476,8 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
                               "smh_spy_deteriorating": smh_det, "spx_dist_from_252d_high_pct": r2(dist252),
                               "spx_dist_from_high_since_2013_pct": r2(dist_all), "spx_close": r2(spx.loc[t])},
             "bitcoin_overlay": {"risk_off_days_last20": roff20, "carm_exit_count_threshold": 12,
-                                "btc_close": r2(btc.loc[t]), "btc_20d_avg": r2(btc_ma20), "btc_below_20d_avg": btc_below,
+                                "btc_close": r2(btc_close_used), "btc_20d_avg": r2(btc_ma20), "btc_below_20d_avg": btc_below,
+                                "btc_close_source": btc_close_source,
                                 "note": "See the Bitcoin models section for the fast, slow, and combined rebuilds. This overlay still reports the CARM 12-of-20 count and a 20-day BTC average."},
             "washout": {"pillars_weak_today": int(weak_n.loc[t]), "days_with_5plus_weak_last40": cur_n5,
                         "weak_pillars_today": [p for p in PILLARS if bool(weak[p].loc[t])]},
@@ -459,6 +512,8 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
     except Exception as e:
         state["bitcoin_models"] = {"error": str(e), "disclaimer": "Bitcoin models failed this run; CARM output is unchanged."}
         print("Bitcoin models failed:", e)
+
+    fill_bitcoin_overlay(state, C, t, pos)
 
     # changes since last report
     os.makedirs(OUT, exist_ok=True)
@@ -544,9 +599,11 @@ def render(s):
     rr = g["reduce_risk"]
     L.append(f"- Reduce-risk check: Risk-on share of last 40 {rr['risk_on_share_last40_pct']}%, S&P RSI {rr['spx_rsi14']}")
     e = g["early_warning"]
-    L.append(f"- Early warning: lead-six deteriorating {e['lead_six_deteriorating']}/6 ({', '.join(k for k, v in e['lead_six'].items() if v) or 'none'}); warning flag {'on' if e['warning_flag'] else 'off'} (VIX det. {'yes' if e['vix_deteriorating'] else 'no'}, TIP/IEF det. {'yes' if e['tip_ief_deteriorating'] else 'no'}, SMH/SPY det. {'yes' if e['smh_spy_deteriorating'] else 'no'}); S&P distance from high {sgn(e['spx_dist_from_252d_high_pct'])}% vs 252d high, {sgn(e['spx_dist_from_high_since_2013_pct'])}% vs high since 2013")
+    vix_txt = "VIX data missing" if e["vix_deteriorating"] is None else ("VIX det. yes" if e["vix_deteriorating"] else "VIX det. no")
+    L.append(f"- Early warning: lead-six deteriorating {e['lead_six_deteriorating']}/6 ({', '.join(k for k, v in e['lead_six'].items() if v) or 'none'}); warning flag {'on' if e['warning_flag'] else 'off'} ({vix_txt}, TIP/IEF det. {'yes' if e['tip_ief_deteriorating'] else 'no'}, SMH/SPY det. {'yes' if e['smh_spy_deteriorating'] else 'no'}); S&P distance from high {sgn(e['spx_dist_from_252d_high_pct'])}% vs 252d high, {sgn(e['spx_dist_from_high_since_2013_pct'])}% vs high since 2013")
     b = g["bitcoin_overlay"]
-    L.append(f"- Bitcoin CARM overlay: Risk-off days in last 20: {b['risk_off_days_last20']} (exit count threshold 12); Yahoo BTC-USD {'below' if b['btc_below_20d_avg'] else 'above'} its 20-day average ({b['btc_close']} vs {b['btc_20d_avg']}) [DEFAULT trend proxy, not Visser's]")
+    side = "n/a" if b.get("btc_below_20d_avg") is None else ("below" if b["btc_below_20d_avg"] else "above")
+    L.append(f"- Bitcoin CARM overlay: Risk-off days in last 20: {b['risk_off_days_last20']} (exit count threshold 12); {b.get('btc_close_source') or 'BTC'} {side} its 20-day average ({b['btc_close']} vs {b['btc_20d_avg']}) [DEFAULT trend proxy, not Visser's]")
     bm = s.get("bitcoin_models") or {}
     if bm.get("error"):
         L.append(f"- Bitcoin models: failed this run ({bm['error']})")
@@ -567,6 +624,8 @@ def render(s):
     h = s["hygiene"]
     L.append("  * Dividend adjustment: " + ", ".join(f"{k} mismatches {v}" for k, v in h.get("adj_mismatch", {}).items()))
     L.append("  * " + h["fred_cross_check"])
+    for x in h.get("yahoo_close_pending_cboe") or []:
+        L.append(f"  * {x['series']}: {x['reason']} ({x['yahoo_ticker']} {x['yahoo_close']})")
     for x in h["cross_source"]:
         L.append(f"  * CBOE vs Yahoo {x['series']}: overlap {x['overlap_days']}, days differing >0.05: {x['days_diff_gt_0.05']}, latest diff {x['latest_diff']}")
     for x in h["alignment"]:
