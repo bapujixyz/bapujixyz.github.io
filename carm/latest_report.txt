@@ -1,11 +1,11 @@
 CROSS-ASSET RISK MONITOR, data as of 2026-12-30
-Run mode: Official Close | Updated: 2026-12-30 22:05:35 EST
+Run mode: Official Close | Updated: 2026-12-30 22:10:11 EST
 Rebuild note: [DEFAULT] spec fill-ins; not Jordi Visser's proprietary numbers.
 Coverage: 24/27 indicators computed; missing: 9 Bitcoin: no data on latest close; Indicator 26 (not disclosed in the video); Indicator 27 (not disclosed in the video)
 Regime: Mixed (vs 50-day: below, 20-day: falling, improving: 56.1% pillar-equal; 13/24 raw count)
 RAI: 89.41, -1.02 vs 50-day, 20-day change -1.06
 Composite score: -0.37 | Flashing: 8 | Watch: 4 | Pillar-weighted flashing: 28.9%
-Contagion: 0.123 (43.4th percentile) | Cross-pillar corr: 0.219 [DEFAULT] | Strongest minus weakest: 1.98 [DEFAULT]
+Contagion: 0.123 (43.3th percentile) | Cross-pillar corr: 0.219 [DEFAULT] | Strongest minus weakest: 1.98 [DEFAULT]
 
 Pillar          Score  20d change  Prior 20d  Last 5d  State             Improving/total
 Credit          -0.07       -0.40      +0.77    -0.07  Washing out       2/5 (Deteriorating)
@@ -13,7 +13,7 @@ Equity vol      +0.59       +0.88      +1.46    -0.28  Above and rising  4/5 (Im
 Dispersion      -0.04       -0.25      -0.67    +0.32  Washing out       1/2 (Deteriorating)
 Rates           -0.15       -0.77      +2.43    -0.08  Rolling over      2/3 (Deteriorating)
 Factor          -1.40       -2.95      -1.53    -0.83  Washing out       2/6 (Deteriorating)
-Cross-asset     -1.17       -2.88      -8.02    +0.49  Washing out       2/3 (Deteriorating)
+Cross-asset     -1.17       -2.87      -8.02    +0.50  Washing out       2/3 (Deteriorating)
 
 Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.86 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.79 (Flashing, 20d deteriorating); AUD/JPY -1.67 (Flashing, 20d improving); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.24 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.13 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -1.02 (Flashing, 20d deteriorating); EM debt vs Treasuries -1.01 (Flashing, 20d deteriorating); Inflation breakevens (TIP/IEF) -0.86 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.84 (Watch, 20d improving); Treasury vol (MOVE) -0.66 (Watch, 20d improving); High beta vs quality (SPHB/QUAL) -0.55 (Watch, 20d improving)
 
