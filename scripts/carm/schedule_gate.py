@@ -3,7 +3,8 @@
 
 Scheduled runs use America/New_York windows:
   11:55-15:59 ET -> intraday
-  16:10-23:59 ET -> close
+  16:00-16:59 ET -> skip
+  17:00-23:59 ET -> close
   otherwise      -> skip
 
 A scheduled slot is already satisfied when carm/data.json is for today's ET
@@ -26,7 +27,7 @@ DATA_JSON = os.path.join(REPO, "carm", "data.json")
 
 INTRADAY_START = time(11, 55)
 INTRADAY_END = time(15, 59, 59)
-CLOSE_START = time(16, 10)
+CLOSE_START = time(17, 0)
 CLOSE_END = time(23, 59, 59)
 
 
@@ -70,12 +71,12 @@ def window_decision(when=None):
         return {
             "proceed": True,
             "mode": "close",
-            "reason": f"{stamp} is inside the close window 16:10-23:59 ET",
+            "reason": f"{stamp} is inside the close window 17:00-23:59 ET",
         }
     return {
         "proceed": False,
         "mode": "auto",
-        "reason": f"{stamp} is outside the scheduled windows 11:55-15:59 and 16:10-23:59 ET",
+        "reason": f"{stamp} is outside the scheduled windows 11:55-15:59 and 17:00-23:59 ET",
     }
 
 

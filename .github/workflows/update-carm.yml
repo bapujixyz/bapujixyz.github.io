@@ -11,10 +11,15 @@ on:
     # EST 11:07/11:37 and EDT 15:07/15:37 are extra attempts; the ET window
     # gate decides whether they run, and idempotency skips a finished noon slot.
     - cron: "7,37 16-19 * * 1-5"
-    # Close slot attempts at :22 and :52, same UTC evening.
+    # Close slot attempts at :22 and :52. The close window starts at 17:00 ET
+    # so end-of-day prints can settle, matching the original 5:15 PM design.
+    # First :22 at or after 17:00 ET:
+    #   21:22 UTC = 17:22 EDT
+    #   22:22 UTC = 17:22 EST
+    # Earlier UTC hours can stay; 16:22/16:52 ET and EST 15:22/15:52 just skip
+    # or, for the EST afternoon times, fall through the noon window gate.
     #   20:22 UTC = 16:22 EDT / 15:22 EST
     #   23:52 UTC = 19:52 EDT / 18:52 EST
-    # EST 15:22/15:52 is still inside the intraday window; the ET gate picks the mode.
     - cron: "22,52 20-23 * * 1-5"
     # Close slot attempts after midnight UTC, which is still evening in New York.
     #   00:22 UTC Tue-Sat = 20:22 EDT / 19:22 EST on the previous ET date

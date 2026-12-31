@@ -20,7 +20,8 @@ class WindowGateTests(unittest.TestCase):
             (et(14, 40), True, "intraday"),
             (et(15, 59), True, "intraday"),
             (et(16, 5), False, "auto"),
-            (et(16, 22), True, "close"),
+            (et(16, 22), False, "auto"),
+            (et(17, 22), True, "close"),
             (et(20, 42), True, "close"),
             (et(23, 52), True, "close"),
             (et(0, 10), False, "auto"),
@@ -34,8 +35,8 @@ class WindowGateTests(unittest.TestCase):
         self.assertTrue(window_decision(et(11, 55))["proceed"])
         self.assertEqual(window_decision(et(11, 55))["mode"], "intraday")
         self.assertFalse(window_decision(et(11, 54))["proceed"])
-        self.assertFalse(window_decision(et(16, 9))["proceed"])
-        self.assertEqual(window_decision(et(16, 10))["mode"], "close")
+        self.assertFalse(window_decision(et(16, 59))["proceed"])
+        self.assertEqual(window_decision(et(17, 0))["mode"], "close")
 
 
 class IdempotencyTests(unittest.TestCase):
