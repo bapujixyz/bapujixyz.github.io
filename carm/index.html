@@ -28,6 +28,7 @@
       <a href="#washout">Washout</a>
       <a href="#indicators">Indicators</a>
       <a href="#signals">Signals</a>
+      <a href="#bitcoin-models">Bitcoin models</a>
       <a href="#defaults">Defaults</a>
     </nav>
 
@@ -144,6 +145,126 @@
       <p class="kicker">Bottom, reduce-risk, and overlay checks</p>
       <h2>Signals</h2>
       <div class="signal-grid" id="signal-grid"></div>
+    </section>
+
+    <section class="panel" id="bitcoin-models">
+      <p class="kicker">Rebuild with [DEFAULT] fill-ins</p>
+      <h2>Bitcoin models</h2>
+      <p class="hypo">Hypothetical, not investment advice.</p>
+      <p class="copy" id="btc-intro"></p>
+      <p class="note" id="btc-provisional" hidden></p>
+      <div class="btc-signal-card" id="btc-signal-card"></div>
+
+      <h3>Fast model · Bitcoin Monitor (BTC-1.0)</h3>
+      <p class="copy">The fast model does not use CARM. It adds three votes, then uses volatility to limit the position size. Above 1.50 it targets its maximum position. At 1.50 it targets half that amount. Below 1.50 it moves to cash. Scores are compared unrounded.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Signal</th><th>Vote</th><th>Notes</th></tr></thead>
+          <tbody id="fast-votes"></tbody>
+        </table>
+      </div>
+      <div class="stat-pills" id="fast-pills"></div>
+
+      <h3>Slow model · CARM ensemble</h3>
+      <p class="copy">A buy requires a price breakout plus support from volume or mining. Higher volatility means a smaller opening position. The model sells when fewer than two signals remain positive. CARM can trigger an earlier exit when Bitcoin weakens and market stress persists.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Signal</th><th>State</th><th>What counts as positive</th></tr></thead>
+          <tbody id="slow-signals"></tbody>
+        </table>
+      </div>
+      <div class="gauge-grid" id="slow-gauges"></div>
+
+      <h3>Slow model ledger</h3>
+      <p class="copy">Bitstamp BTC/USD at 4 p.m. New York, log scale. Green arrows are buys, red arrows are ordinary exits, orange arrows are CARM exits. This is our rebuild ledger from 2014, not Visser’s trade list.</p>
+      <canvas id="ledger-chart" height="280" aria-label="Slow model ledger chart"></canvas>
+      <div class="chart-legend">
+        <span><i class="swatch btc"></i>Bitcoin 4 p.m.</span>
+        <span><i class="swatch buy"></i>Buy</span>
+        <span><i class="swatch sell"></i>Ordinary exit</span>
+        <span><i class="swatch carm-exit"></i>CARM exit</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Action</th><th>Reason</th><th>Price</th><th>Position</th></tr></thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+
+      <h3>Washouts, RAI, S&amp;P 500, and Bitcoin</h3>
+      <p class="copy" id="washout-note"></p>
+      <canvas id="washout-rai-chart" height="180" aria-label="RAI with washout markers"></canvas>
+      <canvas id="washout-btc-chart" height="260" aria-label="Washout chart with Bitcoin"></canvas>
+      <div class="chart-legend">
+        <span><i class="swatch rai"></i>RAI</span>
+        <span><i class="swatch spx"></i>S&amp;P 500 (log)</span>
+        <span><i class="swatch btc"></i>Bitcoin (log)</span>
+        <span><i class="swatch wash"></i>32-of-40 start</span>
+        <span><i class="swatch red-arrow"></i>Credit recovery</span>
+      </div>
+
+      <h3>Combined models</h3>
+      <p class="copy">Both models must favor Bitcoin to open a position. A positive Bitcoin target counts as a vote to hold. What happens next depends on the exit rule.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rule</th><th>Only BTC-1.0 wants to sell</th><th>Only slow CARM wants to sell</th><th>Now</th></tr></thead>
+          <tbody id="combined-body"></tbody>
+        </table>
+      </div>
+
+      <h3>Bitcoin returns by CARM reading</h3>
+      <p class="copy">A washout means 32 of 40 sessions were Risk-off. Rebuild medians sit beside the values printed on the 30 Dec 2026 slide. Windows can overlap. Only complete periods count. Bitcoin returns use 63 and 126 U.S. trading sessions from the 4 p.m. New York price.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CARM reading</th>
+              <th>Rebuild 3-month median</th>
+              <th>Rebuild BTC higher</th>
+              <th>Printed 3-month median</th>
+              <th>Printed BTC higher</th>
+            </tr>
+          </thead>
+          <tbody id="returns-body-3m"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CARM reading</th>
+              <th>Rebuild 6-month median</th>
+              <th>Rebuild BTC higher</th>
+              <th>Printed 6-month median</th>
+              <th>Printed BTC higher</th>
+            </tr>
+          </thead>
+          <tbody id="returns-body-6m"></tbody>
+        </table>
+      </div>
+
+      <h3>Backtest rebuild beside printed values</h3>
+      <p class="copy">Our numbers will differ from the video because every undisclosed parameter is a [DEFAULT]. Printed figures are Visser’s; rebuild figures are ours. Hypothetical.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Measure</th><th>Rebuild Bitcoin</th><th>Printed Bitcoin</th><th>Rebuild fast</th><th>Printed fast</th><th>Rebuild slow CARM</th><th>Printed slow CARM</th></tr></thead>
+          <tbody id="fivey-body"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Slow-model variant, annual return</th><th>Printed</th><th>Rebuild</th></tr></thead>
+          <tbody id="variant-body"></tbody>
+        </table>
+      </div>
+      <div class="stat-pills" id="trip-pills"></div>
+
+      <h3>One credit signal exercise</h3>
+      <p class="copy">Illustrative exercise using publicly available prices. Buy when the close beats the previous 55 closes. Sell when it falls below the previous 20 closes. Exit early if HYG/IEI stays below its 20-session average for three U.S. sessions in a row. After a sale, wait for a new breakout.</p>
+      <div class="gauge-grid" id="credit-gauges"></div>
+
+      <h3>Not implemented from the video</h3>
+      <ul class="copy" id="not-impl"></ul>
     </section>
 
     <section class="panel" id="defaults">

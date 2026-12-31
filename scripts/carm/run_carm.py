@@ -281,10 +281,10 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
     dist_all = float(spx.loc[t] / hi_all - 1) * 100
     warn = bool(vix_det and tip_det and smh_det and dist252 >= -5.0)
 
-    # bitcoin overlay
+    # bitcoin overlay (Yahoo BTC-USD kept for CARM indicator compatibility)
     btc = C["S"]["BTC-USD"]
-    btc_ma20 = float(btc.iloc[pos - 19: pos + 1].mean())
-    btc_below = bool(btc.loc[t] < btc_ma20)
+    btc_ma20 = float(btc.iloc[pos - 19: pos + 1].mean()) if btc.iloc[pos - 19: pos + 1].notna().any() else float("nan")
+    btc_below = bool(pd.notna(btc.loc[t]) and pd.notna(btc_ma20) and btc.loc[t] < btc_ma20)
 
     # washout: pillars weak
     weak = pd.DataFrame(index=cal)
@@ -425,7 +425,7 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
                               "spx_dist_from_high_since_2013_pct": r2(dist_all), "spx_close": r2(spx.loc[t])},
             "bitcoin_overlay": {"risk_off_days_last20": roff20, "carm_exit_count_threshold": 12,
                                 "btc_close": r2(btc.loc[t]), "btc_20d_avg": r2(btc_ma20), "btc_below_20d_avg": btc_below,
-                                "note": "No Bitcoin position is produced; the ensemble signals and trend definition are not disclosed."},
+                                "note": "See the Bitcoin models section for the fast, slow, and combined rebuilds. This overlay still reports the CARM 12-of-20 count and a 20-day BTC average."},
             "washout": {"pillars_weak_today": int(weak_n.loc[t]), "days_with_5plus_weak_last40": cur_n5,
                         "weak_pillars_today": [p for p in PILLARS if bool(weak[p].loc[t])]},
         },
@@ -439,8 +439,26 @@ def main(run_mode="close", no_fetch=False, today=None, extra=None):
         "sources": C["src"],
         "hygiene": {**hyg, "fred_cross_check": fred_note, "outliers_last120d_gt6sd": outliers,
                     "pillar_gap_days_since_2014": C["gaps"]},
-        "defaults": DEFAULTS,
+        "defaults": list(DEFAULTS),
+        "bitcoin_models": None,
     }
+
+    try:
+        from btc_models import compute_bitcoin_models, BTC_DEFAULTS
+        state["bitcoin_models"] = compute_bitcoin_models(C, run_mode=run_mode, today=today)
+        state["defaults"] = list(DEFAULTS) + list(BTC_DEFAULTS)
+        bm = state["bitcoin_models"]
+        ov = state["signals"]["bitcoin_overlay"]
+        if bm.get("btc_price_4pm") is not None:
+            ov["btc_4pm"] = bm["btc_price_4pm"]
+            ov["btc_4pm_source"] = bm.get("price_source")
+            ma = (bm.get("slow") or {}).get("btc_vs_short_ma") or {}
+            if ma.get("ma") is not None:
+                ov["btc_20d_avg_4pm"] = ma["ma"]
+                ov["btc_below_20d_avg_4pm"] = ma.get("at_or_below")
+    except Exception as e:
+        state["bitcoin_models"] = {"error": str(e), "disclaimer": "Bitcoin models failed this run; CARM output is unchanged."}
+        print("Bitcoin models failed:", e)
 
     # changes since last report
     os.makedirs(OUT, exist_ok=True)
@@ -528,7 +546,15 @@ def render(s):
     e = g["early_warning"]
     L.append(f"- Early warning: lead-six deteriorating {e['lead_six_deteriorating']}/6 ({', '.join(k for k, v in e['lead_six'].items() if v) or 'none'}); warning flag {'on' if e['warning_flag'] else 'off'} (VIX det. {'yes' if e['vix_deteriorating'] else 'no'}, TIP/IEF det. {'yes' if e['tip_ief_deteriorating'] else 'no'}, SMH/SPY det. {'yes' if e['smh_spy_deteriorating'] else 'no'}); S&P distance from high {sgn(e['spx_dist_from_252d_high_pct'])}% vs 252d high, {sgn(e['spx_dist_from_high_since_2013_pct'])}% vs high since 2013")
     b = g["bitcoin_overlay"]
-    L.append(f"- Bitcoin CARM overlay (no position): Risk-off days in last 20: {b['risk_off_days_last20']} (exit count threshold 12); separately, BTC-USD {'below' if b['btc_below_20d_avg'] else 'above'} its 20-day average ({b['btc_close']} vs {b['btc_20d_avg']}) [DEFAULT trend proxy, not Visser's]")
+    L.append(f"- Bitcoin CARM overlay: Risk-off days in last 20: {b['risk_off_days_last20']} (exit count threshold 12); Yahoo BTC-USD {'below' if b['btc_below_20d_avg'] else 'above'} its 20-day average ({b['btc_close']} vs {b['btc_20d_avg']}) [DEFAULT trend proxy, not Visser's]")
+    bm = s.get("bitcoin_models") or {}
+    if bm.get("error"):
+        L.append(f"- Bitcoin models: failed this run ({bm['error']})")
+    elif bm.get("fast"):
+        L.append(f"- Bitcoin models ({'provisional' if bm.get('provisional') else 'official'} {bm.get('as_of')} 16:00 NY, {bm.get('btc_price_4pm')}): "
+                 f"fast {bm['fast']['action']} {bm['fast']['prev_target_pct']}% -> {bm['fast']['target_pct']}% (score {bm['fast']['score']}); "
+                 f"slow {bm['slow']['state']} {bm['slow']['position_pct']}%; agreement {bm['combined']['agreement']['state']} {bm['combined']['agreement']['target_pct']}%. "
+                 f"Rebuild with [DEFAULT] fill-ins; hypothetical, not investment advice.")
     w = g["washout"]
     L.append(f"- Washout context: {w['pillars_weak_today']} of 6 pillars weak today; {w['days_with_5plus_weak_last40']} of last 40 days had 5+ pillars weak")
     L.append("")

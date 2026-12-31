@@ -373,14 +373,16 @@
         (e.smh_spy_deteriorating ? "deteriorating" : "not") + "). S&amp;P distance from 252-day high " +
         sgn(e.spx_dist_from_252d_high_pct) + "%.</p></article>",
       '<article class="signal"><h3>Bitcoin CARM overlay</h3><p>Risk-off days in the last 20: <strong>' + b.risk_off_days_last20 +
-        "</strong> (exit-count threshold 12). Separately, BTC-USD is " + (b.btc_below_20d_avg ? "below" : "above") +
+        "</strong> (exit-count threshold 12). Yahoo BTC-USD is " + (b.btc_below_20d_avg ? "below" : "above") +
         " its 20-day average (" + fmt(b.btc_close, 1) + " vs " + fmt(b.btc_20d_avg, 1) +
-        "). No Bitcoin position is produced; the ensemble signals and trend definition were not disclosed.</p></article>",
+        "). Fast, slow, and combined Bitcoin rebuilds are in the Bitcoin models section.</p></article>",
       '<article class="signal"><h3>Washout context</h3><p>' + g.washout.pillars_weak_today +
         " of 6 pillars weak today; " + g.washout.days_with_5plus_weak_last40 +
         " of the last 40 days had 5+ pillars weak. Weak today: " +
         ((g.washout.weak_pillars_today || []).join(", ") || "none") + ".</p></article>",
     ].join("");
+
+    renderBitcoinModels(d);
 
     const hy = d.hygiene || {};
     $("defaults-body").innerHTML =
@@ -392,6 +394,270 @@
       (hy.gaps || []).map((x) => "<li>Gap: " + x.series + " missing " + x.missing_trading_days_after_start + " day(s)</li>").join("") +
       (pcs.map((x) => "<li>Prior close: " + x.series + " from " + x.prior_close_date + " — " + x.reason + "</li>").join("")) +
       "</ul><p>Missing series are left out. Values are never invented.</p>";
+  }
+
+  function yn(v) { return v ? "On" : "Off"; }
+  function pct(x) { return x == null ? "—" : fmt(x, 1) + "%"; }
+  function signedPct(x) { return x == null ? "—" : sgn(x, 1) + "%"; }
+
+  function drawLogPriceChart(canvas, opts) {
+    const { ctx, w, h } = fitCanvas(canvas);
+    const pad = { l: 52, r: opts.right ? 52 : 12, t: 12, b: 36 };
+    const xs = opts.dates || [];
+    const n = xs.length;
+    ctx.clearRect(0, 0, w, h);
+    if (!n) return;
+    const plotW = w - pad.l - pad.r;
+    const plotH = h - pad.t - pad.b;
+    const xAt = (i) => pad.l + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+    function logs(vals) {
+      return (vals || []).map((v) => (v == null || v <= 0 ? null : Math.log(v)));
+    }
+    function scale(vals) {
+      const nums = vals.filter((v) => v !== null && v !== undefined && !Number.isNaN(v));
+      let min = Math.min.apply(null, nums);
+      let max = Math.max.apply(null, nums);
+      if (!nums.length) return { min: 0, max: 1 };
+      if (min === max) { min -= 1; max += 1; }
+      const padY = (max - min) * 0.08;
+      return { min: min - padY, max: max + padY };
+    }
+    const leftVals = opts.logLeft === false ? opts.left : logs(opts.left);
+    const rightVals = opts.right ? (opts.logRight === false ? opts.right : logs(opts.right)) : null;
+    const left = scale(leftVals);
+    const right = rightVals ? scale(rightVals) : null;
+    const yL = (v) => pad.t + (1 - (v - left.min) / (left.max - left.min)) * plotH;
+    const yR = (v) => pad.t + (1 - (v - right.min) / (right.max - right.min)) * plotH;
+    ctx.strokeStyle = "#e6dfd2";
+    ctx.fillStyle = "#5d6772";
+    ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 4; g++) {
+      const y = pad.t + (g / 3) * plotH;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + plotW, y); ctx.stroke();
+      const lv = Math.exp(left.max - (g / 3) * (left.max - left.min));
+      ctx.fillText(opts.logLeft === false ? (left.max - (g / 3) * (left.max - left.min)).toFixed(0) : (lv >= 1000 ? lv.toFixed(0) : lv.toFixed(1)), 4, y + 3);
+    }
+    function stroke(vals, yfn, color, width) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < n; i++) {
+        const v = vals[i];
+        if (v === null || v === undefined || Number.isNaN(v)) { started = false; continue; }
+        const x = xAt(i), y = yfn(v);
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width || 1.6;
+      ctx.stroke();
+    }
+    stroke(leftVals, yL, opts.leftColor || "#c47b17", 1.7);
+    if (rightVals) stroke(rightVals, yR, opts.rightColor || "#8a5a2b", 1.4);
+    (opts.arrows || []).forEach((m) => {
+      const i = xs.indexOf(m.date);
+      if (i < 0) return;
+      const x = xAt(i);
+      const y = pad.t + plotH;
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      if (m.dir === "up") {
+        ctx.moveTo(x, y - 2);
+        ctx.lineTo(x - 5, y + 8);
+        ctx.lineTo(x + 5, y + 8);
+      } else {
+        ctx.moveTo(x, y + 8);
+        ctx.lineTo(x - 5, y - 2);
+        ctx.lineTo(x + 5, y - 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.fillStyle = "#5d6772";
+    ctx.fillText(xs[0], pad.l, h - 6);
+    ctx.fillText(xs[n - 1], pad.l + plotW - 62, h - 6);
+    canvas.onmousemove = function (ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      let i = Math.round(((x - pad.l) / plotW) * (n - 1));
+      i = Math.max(0, Math.min(n - 1, i));
+      const bits = [xs[i]];
+      if (opts.left && opts.left[i] != null) bits.push((opts.leftName || "Price") + " " + fmt(opts.left[i], 2));
+      if (opts.right && opts.right[i] != null) bits.push((opts.rightName || "Right") + " " + fmt(opts.right[i], 2));
+      showTip(ev, bits.join("<br>"));
+    };
+    canvas.onmouseleave = hideTip;
+  }
+
+  function renderBitcoinModels(d) {
+    const bm = d.bitcoin_models;
+    const panel = $("bitcoin-models");
+    if (!bm || bm.error) {
+      $("btc-intro").textContent = bm && bm.error ? ("Bitcoin models unavailable this run: " + bm.error) : "Bitcoin models are not in this data file yet.";
+      return;
+    }
+    const f = bm.fast || {};
+    const s = bm.slow || {};
+    const c = bm.combined || {};
+    $("btc-intro").textContent = "Official decision " + (bm.as_of || "—") + " at " + (bm.decision_time || "16:00 America/New_York") +
+      ". Price source: " + (bm.price_source || "—") + ". These are rebuild readings with labeled [DEFAULT] fill-ins, not Jordi Visser’s proprietary signals.";
+    if (bm.provisional) {
+      $("btc-provisional").hidden = false;
+      $("btc-provisional").textContent = (bm.preview && bm.preview.note) || "Noon snapshot is provisional. Official Bitcoin positions stay at the last completed 16:00 New York decision.";
+    } else {
+      $("btc-provisional").hidden = true;
+    }
+    $("btc-signal-card").innerHTML = [
+      '<div class="btc-row"><div><strong>Fast ensemble BTC-1.0</strong><div class="muted">Does not use CARM</div></div><div class="action-' + (f.action || "HOLD") + '">' + (f.action || "—") +
+        '</div><div>' + pct(f.prev_target_pct) + " → " + pct(f.target_pct) + '<div class="muted">score ' + fmt(f.score, 2) + " / cutoff " + fmt(f.cutoff, 2) + "</div></div></div>",
+      '<div class="btc-row"><div><strong>CARM ensemble</strong><div class="muted">Slow model with CARM</div></div><div>' + (s.state || "—") +
+        "</div><div>" + pct(s.position_pct) + " in Bitcoin" + '<div class="muted">last action ' + ((s.last_action && s.last_action.date) || "—") + " " +
+        ((s.last_action && s.last_action.type) || "") + " " + ((s.last_action && s.last_action.reason) || "") + "</div></div></div>",
+      '<div class="btc-row"><div><strong>Agreement</strong><div class="muted">Both must favor Bitcoin to open</div></div><div>' + ((c.agreement && c.agreement.state) || "—") +
+        "</div><div>" + pct(c.agreement && c.agreement.target_pct) + "</div></div>",
+      '<div class="btc-row"><div><strong>Bitcoin 4 p.m. New York</strong><div class="muted">' + (bm.as_of || "") +
+        "</div></div><div>" + fmt(bm.btc_price_4pm, 2) + '</div><div class="muted">CARM regime ' + (bm.regime || d.regime.label) +
+        (bm.provisional ? " · provisional" : "") + "</div></div>",
+    ].join("");
+
+    const votes = f.votes || {};
+    const det = f.four_hour_trend_detail || {};
+    $("fast-votes").innerHTML = [
+      ["Price breakout", votes.price_breakout, "55/20 Donchian state [DEFAULT]"],
+      ["Buying pressure", votes.buying_pressure, "Up-day volume vs down-day volume, 20 days [DEFAULT]"],
+      ["Four-hour trend", votes.four_hour_trend, "Raw " + fmt(det.raw, 2) + " × vol factor " + fmt(det.vol_factor, 2) + " [DEFAULT]"],
+      ["Total score", f.score, "Cutoff 1.50, compared unrounded"],
+      ["Bitcoin target", f.target_pct, "Max position " + pct(f.max_position_pct) + "; displayed nearest 5% is " + pct(f.target_pct_rounded5)],
+    ].map((r) => "<tr><td>" + r[0] + "</td><td>" + fmt(r[1], 2) + "</td><td>" + r[2] + "</td></tr>").join("");
+    $("fast-pills").innerHTML = [
+      '<div class="pill">Score ' + fmt(f.score, 2) + " of 3</div>",
+      '<div class="pill">Target ' + pct(f.target_pct) + "</div>",
+      '<div class="pill">30-day realized vol ' + pct(f.realized_vol_30d) + "</div>",
+      '<div class="pill">' + (f.action || "HOLD") + " " + pct(f.prev_target_pct) + " → " + pct(f.target_pct) + "</div>",
+    ].join("");
+
+    const sig = s.signals || {};
+    $("slow-signals").innerHTML = [
+      ["Price trend", yn(sig.price_trend), "A breakout above recent highs still holds. [DEFAULT] 55/20 Donchian state."],
+      ["Volume", yn(sig.volume), "Up days attract more volume than down days. [DEFAULT] 20 Bitcoin days."],
+      ["Mining", yn(sig.mining), "Bitcoin’s computing power is rising. [DEFAULT] 30-day mean hash rate vs 30 days earlier."],
+      ["Positive count", String(s.positive_count == null ? "—" : s.positive_count), "Ordinary exit when fewer than two signals remain positive."],
+      ["Position", (s.state || "—") + " · " + pct(s.position_pct), "Opening size set by volatility and held until exit. [DEFAULT]"],
+    ].map((r) => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>").join("");
+    const ma = s.btc_vs_short_ma || {};
+    const rw = s.recovery_watch || {};
+    $("slow-gauges").innerHTML = [
+      '<div class="gauge"><span class="lbl">Risk-off last 20</span><span class="val">' + (s.risk_off_last20 == null ? "—" : s.risk_off_last20) +
+        '</span><span class="sub">Exit count threshold ' + (s.exit_threshold_20 || 12) + ". A single Risk-off day cannot force a sale.</span></div>",
+      '<div class="gauge"><span class="lbl">Bitcoin vs 20-day average</span><span class="val">' + fmt(ma.close, 1) +
+        '</span><span class="sub">Average ' + fmt(ma.ma, 1) + " · " + (ma.at_or_below ? "at or below" : "above") + " [DEFAULT]</span></div>",
+      '<div class="gauge"><span class="lbl">CARM exit today</span><span class="val">' + (s.carm_exit_today ? "Yes" : "No") +
+        '</span><span class="sub">Needs 12 of 20 Risk-off and Bitcoin at or below the short-term average.</span></div>',
+      '<div class="gauge"><span class="lbl">Risk-off last 40</span><span class="val">' + (s.risk_off_last40 == null ? "—" : s.risk_off_last40) +
+        '</span><span class="sub">Recovery-watch threshold ' + (s.recovery_threshold_40 || 32) + ".</span></div>",
+      '<div class="gauge"><span class="lbl">Recovery watch</span><span class="val">' + (rw.on ? "On" : "Off") +
+        '</span><span class="sub">' + (rw.on ? "Since " + (rw.since || "—") + ". Re-entry still needs a valid Bitcoin buy." : "Not in a recovery watch.") + "</span></div>",
+      '<div class="gauge"><span class="lbl">Slow state</span><span class="val">' + (s.state || "—") +
+        '</span><span class="sub">' + pct(s.position_pct) + " · cash earns nothing in the rebuild.</span></div>",
+    ].join("");
+
+    const chart = bm.chart || {};
+    const arrows = (bm.ledger || []).map((x) => ({
+      date: x.date,
+      dir: x.action === "BUY" ? "up" : "down",
+      color: x.action === "BUY" ? "#2f7d4a" : (x.reason === "carm_exit" ? "#d97706" : "#b23a3a"),
+    }));
+    drawLogPriceChart($("ledger-chart"), {
+      dates: chart.dates || [], left: chart.btc || [], leftName: "BTC", arrows: arrows, logLeft: true,
+    });
+    $("ledger-body").innerHTML = (bm.ledger || []).slice().reverse().slice(0, 16).map((x) =>
+      "<tr><td>" + x.date + "</td><td class='action-" + x.action + "'>" + x.action + "</td><td>" + (x.reason || "") +
+      "</td><td>" + fmt(x.price, 2) + "</td><td>" + fmt(x.position_pct, 1) + "%</td></tr>"
+    ).join("");
+
+    const wc = bm.washout_chart || {};
+    $("washout-note").textContent = bm.washout_count_note || "";
+    drawLineChart($("washout-rai-chart"), {
+      dates: wc.dates || [], left: wc.rai || [], leftName: "RAI", leftDigits: 0,
+      markers: (wc.washout_starts || []).concat((wc.red_arrows || []).filter(Boolean)),
+    });
+    drawLogPriceChart($("washout-btc-chart"), {
+      dates: wc.dates || [],
+      left: wc.btc || [],
+      right: wc.spx || [],
+      leftName: "BTC",
+      rightName: "S&P",
+      logLeft: true,
+      logRight: true,
+      arrows: (wc.washout_starts || []).map((dt) => ({ date: dt, dir: "down", color: "#1b2430" }))
+        .concat((wc.red_arrows || []).filter(Boolean).map((dt) => ({ date: dt, dir: "up", color: "#b23a3a" }))),
+    });
+
+    const comb = [
+      ["Wait for agreement", "Hold the same coins", "Hold the same coins", c.agreement],
+      ["Filter entries only", "Sell", "Follow BTC-1.0’s position size", c.filter_entries_only],
+      ["Either can exit", "Sell", "Sell", c.either_can_exit],
+    ];
+    $("combined-body").innerHTML = comb.map((r) =>
+      "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" +
+      ((r[3] && r[3].state) || "—") + " · " + pct(r[3] && r[3].target_pct) + "</td></tr>"
+    ).join("");
+
+    $("returns-body-3m").innerHTML = (bm.carm_btc_returns || []).map((r) => {
+      const v = r.visser || {};
+      return "<tr><td>" + r.reading + "</td><td>" + signedPct(r.median_3m) + "</td><td>" +
+        (r.higher_3m == null ? "—" : r.higher_3m + " of " + r.n_3m) + "</td><td>" + signedPct(v.median_3m) +
+        "</td><td>" + (v.higher_3m || "—") + "</td></tr>";
+    }).join("");
+    $("returns-body-6m").innerHTML = (bm.carm_btc_returns || []).map((r) => {
+      const v = r.visser || {};
+      return "<tr><td>" + r.reading + "</td><td>" + signedPct(r.median_6m) + "</td><td>" +
+        (r.higher_6m == null ? "—" : r.higher_6m + " of " + r.n_6m) + "</td><td>" + signedPct(v.median_6m) +
+        "</td><td>" + (v.higher_6m || "—") + "</td></tr>";
+    }).join("");
+
+    const fy = (bm.backtest && bm.backtest.five_year) || {};
+    const pv = (bm.backtest && bm.backtest.visser_five_year) || {};
+    const rows5 = [
+      ["Annual return", "annual_return_pct", true],
+      ["Annual volatility", "annual_vol_pct", true],
+      ["Sharpe", "sharpe", false],
+      ["Max drawdown", "max_drawdown_pct", true],
+      ["Entries", "entries", false],
+    ];
+    $("fivey-body").innerHTML = rows5.map((r) => {
+      const key = r[1];
+      const fmtv = r[2] ? signedPct : ((x) => fmt(x, key === "sharpe" ? 2 : 0));
+      return "<tr><td>" + r[0] + "</td><td>" + fmtv(fy.buy_hold && fy.buy_hold[key]) + "</td><td>" +
+        fmtv(pv.btc && pv.btc[key]) + "</td><td>" + fmtv(fy.fast && fy.fast[key]) + "</td><td>" +
+        fmtv(pv.fast && pv.fast[key]) + "</td><td>" + fmtv(fy.slow && fy.slow[key]) + "</td><td>" +
+        fmtv(pv.slow && pv.slow[key]) + "</td></tr>";
+    }).join("");
+    $("variant-body").innerHTML = ((bm.backtest && bm.backtest.variants_printed) || []).map((r) =>
+      "<tr><td>" + r.name + "</td><td>" + signedPct(r.visser_annual_pct) + "</td><td>" +
+      (r.rebuild_available ? signedPct(r.rebuild_annual_pct) : "No rebuild; rule not fully specified") + "</td></tr>"
+    ).join("");
+    const trips = (bm.backtest && bm.backtest.slow_round_trips) || {};
+    const printed = (bm.backtest && bm.backtest.visser_full && bm.backtest.visser_full.slow) || {};
+    $("trip-pills").innerHTML = [
+      '<div class="pill">Rebuild round trips ' + (trips.round_trips == null ? "—" : trips.round_trips) + " · printed 37</div>",
+      '<div class="pill">Rebuild ordinary / CARM exits ' + (trips.ordinary_exits == null ? "—" : trips.ordinary_exits) + " / " +
+        (trips.carm_exits == null ? "—" : trips.carm_exits) + " · printed 23 / 14</div>",
+      '<div class="pill">Rebuild median hold ' + (trips.median_hold_days == null ? "—" : trips.median_hold_days) + " days · printed 27</div>",
+      '<div class="pill">Rebuild winners ' + (trips.winners_after_costs || "—") + " · printed 19 of 37</div>",
+      '<div class="pill">Printed slow annual return to 24 Dec 2026: ' + signedPct(printed.annual_return_pct) + "</div>",
+    ].join("");
+
+    const cr = bm.credit_exercise || {};
+    $("credit-gauges").innerHTML = [
+      '<div class="gauge"><span class="lbl">55/20 breakout</span><span class="val">' + yn(cr.donchian_state) +
+        '</span><span class="sub">Exercise state ' + (cr.state || "—") + " · " + pct(cr.position_pct) + "</span></div>",
+      '<div class="gauge"><span class="lbl">HYG / IEI</span><span class="val">' + fmt(cr.hyg_iei_ratio, 4) +
+        '</span><span class="sub">20-session average ' + fmt(cr.ratio_ma20, 4) + "</span></div>",
+      '<div class="gauge"><span class="lbl">Days below average</span><span class="val">' + (cr.days_ratio_below_ma20 == null ? "—" : cr.days_ratio_below_ma20) +
+        '</span><span class="sub">Credit exit at 3 in a row: ' + (cr.credit_exit ? "yes" : "no") + "</span></div>",
+    ].join("");
+    $("not-impl").innerHTML = (bm.not_implementable || []).map((x) => "<li>" + x + "</li>").join("");
   }
 
   fetch("data.json", { cache: "no-store" })

@@ -44,7 +44,8 @@ def export(state=None):
             "prior_close_series", "live_quote_series", "live_quote_misses", "disclaimer",
             "coverage", "regime", "rai", "composite", "contagion",
             "cross_pillar_corr_60d", "strongest_minus_weakest_pillar_score", "pillars", "indicators",
-            "signals", "regime_stats_own", "changes_since_last_report", "defaults", "sources"]
+            "signals", "regime_stats_own", "changes_since_last_report", "defaults", "sources",
+            "bitcoin_models"]
     out = {k: s.get(k) for k in keys}
     out["hygiene"] = {
         "fred_cross_check": s.get("hygiene", {}).get("fred_cross_check"),

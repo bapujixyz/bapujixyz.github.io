@@ -1,10 +1,10 @@
 CROSS-ASSET RISK MONITOR, data as of 2026-12-30
-Run mode: Official Close | Updated: 2026-12-30 21:50:43 EST
+Run mode: Official Close | Updated: 2026-12-30 22:05:35 EST
 Rebuild note: [DEFAULT] spec fill-ins; not Jordi Visser's proprietary numbers.
 Coverage: 24/27 indicators computed; missing: 9 Bitcoin: no data on latest close; Indicator 26 (not disclosed in the video); Indicator 27 (not disclosed in the video)
 Regime: Mixed (vs 50-day: below, 20-day: falling, improving: 56.1% pillar-equal; 13/24 raw count)
-RAI: 89.41, -1.03 vs 50-day, 20-day change -1.07
-Composite score: -0.38 | Flashing: 8 | Watch: 4 | Pillar-weighted flashing: 28.9%
+RAI: 89.41, -1.02 vs 50-day, 20-day change -1.06
+Composite score: -0.37 | Flashing: 8 | Watch: 4 | Pillar-weighted flashing: 28.9%
 Contagion: 0.123 (43.4th percentile) | Cross-pillar corr: 0.219 [DEFAULT] | Strongest minus weakest: 1.98 [DEFAULT]
 
 Pillar          Score  20d change  Prior 20d  Last 5d  State             Improving/total
@@ -13,22 +13,23 @@ Equity vol      +0.59       +0.88      +1.46    -0.28  Above and rising  4/5 (Im
 Dispersion      -0.04       -0.25      -0.67    +0.32  Washing out       1/2 (Deteriorating)
 Rates           -0.15       -0.77      +2.43    -0.08  Rolling over      2/3 (Deteriorating)
 Factor          -1.40       -2.95      -1.53    -0.83  Washing out       2/6 (Deteriorating)
-Cross-asset     -1.18       -2.93      -8.02    +0.44  Washing out       2/3 (Deteriorating)
+Cross-asset     -1.17       -2.88      -8.02    +0.49  Washing out       2/3 (Deteriorating)
 
-Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.88 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.79 (Flashing, 20d deteriorating); AUD/JPY -1.67 (Flashing, 20d improving); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.24 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.13 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -1.02 (Flashing, 20d deteriorating); EM debt vs Treasuries -1.01 (Flashing, 20d deteriorating); Inflation breakevens (TIP/IEF) -0.86 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.84 (Watch, 20d improving); Treasury vol (MOVE) -0.66 (Watch, 20d improving); High beta vs quality (SPHB/QUAL) -0.55 (Watch, 20d improving)
+Flashing and watch list: Regional banks vs S&P (KRE/SPY) -2.94 (Flashing, 20d deteriorating); Dollar (DXY) -2.86 (Flashing, 20d deteriorating); Small caps vs S&P (IWM/SPY) -1.79 (Flashing, 20d deteriorating); AUD/JPY -1.67 (Flashing, 20d improving); Discretionary vs staples, eq-wt (RSPD/RSPS) -1.24 (Flashing, 20d deteriorating); Investment grade vs Treasuries -1.13 (Flashing, 20d deteriorating); Semiconductors vs S&P (SMH/SPY) -1.02 (Flashing, 20d deteriorating); EM debt vs Treasuries -1.01 (Flashing, 20d deteriorating); Inflation breakevens (TIP/IEF) -0.86 (Watch, 20d deteriorating); Speculative growth vs S&P (ARKK/SPY) -0.84 (Watch, 20d improving); Treasury vol (MOVE) -0.66 (Watch, 20d improving); High beta vs quality (SPHB/QUAL) -0.55 (Watch, 20d improving)
 
 Signals
 - Risk-off days in last 40: 29 (trigger at 32) | in last 20: 10 (CARM at 12)
   Extended-panic trigger condition met today: no; latest episode start: 2026-12-03; episodes marked since 2014: 2015-01-09, 2015-08-19, 2016-01-28, 2018-11-23, 2020-03-10, 2025-04-16, 2026-12-03
 - Credit + cross-asset improving: 4/8 on 20 days, 5/8 on 15 days (red arrow at 5, 2 days)
-  Stress screen: 1 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change -1.66, 22.4th percentile since 2014 (10th pct = -3.37) [DEFAULT]; severe: no
+  Stress screen: 1 consecutive day(s) with fewer than 5 of 9 improving (20d). Severity screen: sub-index 20d change -1.64, 22.7th percentile since 2014 (10th pct = -3.37) [DEFAULT]; severe: no
 - Red-arrow projection with flat prices: already confirmed on 2026-12-28
 - Four-step: 1 trigger 2026-12-03: met; 2 RSI<30 in window: met (min 24.7 on 2026-11-20); 3 capitulation: met 2026-12-07 (-2.41%); 4 thrust: met 2026-12-17 (+3.04%); S&P RSI14 51.5, 3-day change -1.34%
   Lowest S&P close since trigger: 6893.46 on 2026-12-15; lowest close since thrust 7196.6
 - Oversold reset: 10-day avg improving 13.5 (of 24), today's count 13, RSI condition not met (min RSI prior 20d 31.1); setup armed (avg<=12 in last 10d): yes; signals in last 60d: none; scaled thresholds 10.67/17.78 [DEFAULT]: armed yes, signals none
 - Reduce-risk check: Risk-on share of last 40 0.0%, S&P RSI 51.5
 - Early warning: lead-six deteriorating 3/6 (High yield (HYG/IEI), EM debt (EMB/IEF), Breakevens (TIP/IEF)); warning flag off (VIX det. no, TIP/IEF det. yes, SMH/SPY det. yes); S&P distance from high -6.23% vs 252d high, -6.23% vs high since 2013
-- Bitcoin CARM overlay (no position): Risk-off days in last 20: 10 (exit count threshold 12); separately, BTC-USD above its 20-day average (None vs 47708.55) [DEFAULT trend proxy, not Visser's]
+- Bitcoin CARM overlay: Risk-off days in last 20: 10 (exit count threshold 12); Yahoo BTC-USD above its 20-day average (None vs 47708.55) [DEFAULT trend proxy, not Visser's]
+- Bitcoin models (official 2026-12-30 16:00 NY, 48246.86): fast HOLD 0.0% -> 0.0% (score 0.0); slow CASH 0.0%; agreement CASH 0.0%. Rebuild with [DEFAULT] fill-ins; hypothetical, not investment advice.
 - Washout context: 4 of 6 pillars weak today; 15 of last 40 days had 5+ pillars weak
 
 What changed since the last report: No previous report; this is the first run.
@@ -56,6 +57,25 @@ Defaults used and data caveats:
   * Early-history coverage [DEFAULT]: indicators whose series start late (BTC-USD from 2014-09-17, VIXEQ from 2014-06-19, ARKK from 2014-10-31, QUAL from 2013-07-18) join once they have a full trailing window; before that, pillar and RAI averages use the indicators available.
   * Calendar alignment [DEFAULT]: US equity trading dates (SPY dates). Futures/FX/DXY bars dated after the latest equity close (the in-progress session) are dropped; BTC-USD weekend bars are not used. No forward fill.
   * S&P bottoms for the 35:06/35:39 graphics [DEFAULT]: a close at least 9% (35:39) or 8% (35:06 caption) below the highest close of the prior 126 trading days and the lowest close within 20 trading days on either side.
+  * Bitcoin decision price [DEFAULT]: close of the Bitstamp BTC/USD 1h bar that ends at 16:00 America/New_York. Bitstamp daily bars are not used because they close at 00:00 UTC.
+  * Bitcoin daily volume [DEFAULT]: sum of Bitstamp 1h volume over the 24 hours ending at 16:00 New York, so volume days line up with the 4 p.m. price.
+  * Four-hour bars [DEFAULT]: built from Bitstamp 1h bars, ending at 16:00, 12:00, 08:00, 04:00 and 00:00 New York.
+  * Hash-rate alignment [DEFAULT]: for a 16:00 New York decision on day D, use mempool.space points dated before D (the last full UTC day).
+  * Weekend CARM counts [DEFAULT]: Bitcoin trades on weekends; those days carry the last US session's Risk-off counts and regime label.
+  * Slow-model CARM timing [DEFAULT]: session D uses CARM labels through session D's close. The noon run marks Bitcoin models provisional and keeps the official position at the last completed 16:00 decision.
+  * Price-breakout vote and slow price trend [DEFAULT]: 55/20 Donchian state on Bitstamp 4 p.m. New York closes. On if today's close beats all 55 previous closes; off if it falls below the lowest of the previous 20; keep the old state on a tie. Starts off.
+  * Buying-pressure / slow volume signal [DEFAULT]: 1 if the sum of volume on up days over the last 20 Bitcoin days is greater than the sum of volume on down days, else 0. An up day is a 4 p.m. price above the prior day's.
+  * Four-hour trend vote [DEFAULT]: raw = clip(0.5 + z/2, 0, 1) with z = (last 4h close − SMA of the last 30 4h closes) / std of those 30 closes; vote = raw × clip(median 4h-return volatility over the trailing 365 days / current 30-bar 4h-return volatility, 0, 1).
+  * Fast maximum position [DEFAULT]: clip(0.40 / realized_vol, 0, 1), realized_vol = annualized std of the last 30 daily 4 p.m. log returns × sqrt(365). Displayed target rounded to the nearest 5%; the traded target uses the unrounded size. Resize at each daily decision.
+  * Slow mining signal [DEFAULT]: 30-day mean mempool.space hash rate above its value 30 days earlier.
+  * Slow opening size [DEFAULT]: clip(0.40 / 30-day realized vol, 0, 1), fixed until exit. Re-entry after a sale needs the entry condition again; a still-on breakout counts.
+  * Slow short-term average [DEFAULT]: 20-day simple average of the Bitstamp 4 p.m. New York price. CARM exit = Risk-off sessions in the last 20 US sessions ≥ 12 AND Bitcoin at or below that average.
+  * Recovery watch [DEFAULT]: turns on when 32-of-40 first becomes true. While it is on and the model is in cash, re-entry still needs the normal buy signal. Watch turns off at the first Risk-on session after it started, or when the model re-enters. No stricter re-entry gate.
+  * Backtest fills [DEFAULT]: a signal at 16:00 New York on day D earns the Bitcoin return from 16:00 D to 16:00 D+1. Cost = 0.15% × |new weight − old weight|. Cash earns 0%. Sharpe uses daily excess return vs 0, annualized with 365.
+  * Combined models [DEFAULT]: 'favor Bitcoin' means target > 0. Open only when both favor on the same day. Under wait-for-agreement, hold the current coins while at least one favors; sell only when both targets are 0. When both favor, BTC-1.0 sets the size.
+  * Credit-exercise ties [DEFAULT]: strict inequalities. After a credit exit, wait for a new breakout (the 55-day state must turn off and on again). Credit is checked on US sessions; weekends carry the last US reading.
+  * Bitcoin returns by CARM reading [DEFAULT]: turn to Risk-on/Risk-off = a labeled session whose previous labeled session was different. Washout = first session the 32-of-40 condition becomes true. First Risk-on after a washout = first Risk-on after that start and before the next washout. Returns use Bitstamp 4 p.m. prices over 63 and 126 US trading sessions; only complete windows count.
+  * Bitcoin price fallback [DEFAULT]: if Bitstamp 1h fails, use Coinbase Exchange BTC-USD 1h candles; Yahoo BTC-USD 1h is a last resort for recent days only. The source used is recorded.
   * Sources: CBOE official daily history CSV; Yahoo Finance close; Yahoo Finance dividend-adjusted close. CBOE official CSVs used for VIX, VIX3M, VVIX, VXN, RVX, OVX, VIXEQ, COR1M, COR3M; MOVE from Yahoo (^MOVE).
   * Dividend adjustment: SPY mismatches 0, HYG mismatches 0, IEI mismatches 0, LQD mismatches 0, IEF mismatches 0, BKLN mismatches 0, BIL mismatches 0, EMB mismatches 0, TIP mismatches 0, SPHB mismatches 0, QUAL mismatches 0, RSPD mismatches 0, RSPS mismatches 0, IWM mismatches 0, KRE mismatches 0, SMH mismatches 0, ARKK mismatches 0
   * FRED S&P 500 not available
